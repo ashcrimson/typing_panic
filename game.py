@@ -171,7 +171,7 @@ class Game:
 
                     self.restart_game()
 
-                    self.audio.play_music("music.mp3")
+                    self.audio.play_music("music.ogg")
 
                     self.game_state = "playing"
 

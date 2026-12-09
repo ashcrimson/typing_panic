@@ -1,0 +1,24 @@
+Connection: close
+Content-Length: 1527290
+Server: GitHub.com
+Content-Type: application/octet-stream
+Last-Modified: Tue, 17 Mar 2026 18:25:31 GMT
+Access-Control-Allow-Origin: *
+Strict-Transport-Security: max-age=31556952
+ETag: "69b99c9b-174dfa"
+expires: Wed, 09 Dec 2026 07:26:58 GMT
+Cache-Control: max-age=600
+x-proxy-cache: MISS
+X-GitHub-Request-Id: CF8E:1B0EA9:8394B:93AC5:6B190069
+x-github-edge-region: japaneast
+Accept-Ranges: bytes
+Age: 0
+Date: Wed, 09 Dec 2026 07:16:58 GMT
+Via: 1.1 varnish
+X-Served-By: cache-itm1220047-ITM
+X-Cache: MISS
+X-Cache-Hits: 0
+X-Timer: S1796800618.981334,VS0,VE217
+Vary: Accept-Encoding
+X-Fastly-Request-ID: 388f887ddebf0ee76aadd1cdacd7c6742a4d4a64
+

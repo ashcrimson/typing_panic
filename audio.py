@@ -15,16 +15,16 @@ class Audio:
         self.load_sounds()
 
         # Musica inicial del menu
-        self.play_music("boot.mp3")
+        self.play_music("boot.ogg")
 
     def load_sounds(self):
 
         sound_files = {
-            "key": "key.mp3",
-            "correct": "correct.mp3",
-            "warning": "warning.mp3",
-            "damage": "damage.mp3",
-            "gameover": "gameover.mp3"
+            "key": "key.ogg",
+            "correct": "correct.ogg",
+            "warning": "warning.ogg",
+            "damage": "damage.ogg",
+            "gameover": "gameover.ogg"
         }
 
         for name, filename in sound_files.items():
