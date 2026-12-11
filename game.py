@@ -1,6 +1,8 @@
+
 import pygame
 import random
 import math
+import os
 
 from settings import *
 from audio import Audio
@@ -24,6 +26,23 @@ class Game:
         self.game_state = "menu"
 
         self.canvas = pygame.Surface(
+            (SCREEN_WIDTH, SCREEN_HEIGHT)
+        )
+
+        # Fondo de la habitacion
+        room_path = os.path.join(
+            os.path.dirname(__file__),
+            "assets",
+            "images",
+            "room.png"
+        )
+
+        self.background = pygame.image.load(
+            room_path
+        ).convert()
+
+        self.background = pygame.transform.smoothscale(
+            self.background,
             (SCREEN_WIDTH, SCREEN_HEIGHT)
         )
 
@@ -277,6 +296,34 @@ class Game:
             )
 
     # ======================================
+    # DIBUJAR PANELES TRANSLUCIDOS
+    # ======================================
+
+    def draw_panel(self, rect, alpha=185):
+
+        panel = pygame.Surface(
+            (rect.width, rect.height),
+            pygame.SRCALPHA
+        )
+
+        pygame.draw.rect(
+            panel,
+            (35, 12, 48, alpha),
+            panel.get_rect(),
+            border_radius=10
+        )
+
+        pygame.draw.rect(
+            panel,
+            (255, 100, 195, 210),
+            panel.get_rect(),
+            width=2,
+            border_radius=10
+        )
+
+        self.canvas.blit(panel, rect.topleft)
+
+    # ======================================
     # DIBUJAR TEXTO
     # ======================================
 
@@ -301,6 +348,16 @@ class Game:
         y = 300
 
         total_width = self.font_word.size(word)[0]
+
+        # Panel detras de la palabra
+        panel_rect = pygame.Rect(
+            x - total_width // 2 - 25,
+            y - 15,
+            total_width + 50,
+            self.font_word.get_height() + 30
+        )
+
+        self.draw_panel(panel_rect, 205)
 
         start_x = x - total_width // 2
 
@@ -333,6 +390,17 @@ class Game:
         word = self.word_manager.current_word
         player_input = self.word_manager.player_input
 
+        # Panel de entrada
+        self.draw_panel(
+            pygame.Rect(
+                SCREEN_WIDTH // 2 - 180,
+                380,
+                360,
+                55
+            ),
+            190
+        )
+
         color = GREEN
 
         if not word.startswith(player_input):
@@ -351,6 +419,12 @@ class Game:
     # ======================================
 
     def draw_timer(self):
+
+        # Panel del temporizador
+        self.draw_panel(
+            pygame.Rect(220, 440, 440, 100),
+            190
+        )
 
         word_time = self.word_manager.get_word_time(
             self.completed_words
@@ -484,7 +558,8 @@ class Game:
 
     def draw(self):
 
-        self.canvas.fill(BLACK)
+        # Fondo de la habitacion
+        self.canvas.blit(self.background, (0, 0))
 
         pulse = abs(
             math.sin(pygame.time.get_ticks() * 0.003)
@@ -504,12 +579,23 @@ class Game:
             80
         )
 
+        # Estadisticas con paneles
+        self.draw_text_panel_placeholder = None
+
+        self.draw_panel(
+            pygame.Rect(145, 130, 210, 50)
+        )
+
         self.draw_text(
             f"SCORE: {self.score}",
             self.font_info,
             WHITE,
             250,
             155
+        )
+
+        self.draw_panel(
+            pygame.Rect(545, 130, 210, 50)
         )
 
         self.draw_text(
@@ -520,7 +606,17 @@ class Game:
             155
         )
 
-        self.draw_lives()
+        self.draw_panel(
+            pygame.Rect(420, 130, 160, 50)
+        )
+
+        self.draw_text(
+            "♥ " * self.lives,
+            self.font_info,
+            RED,
+            SCREEN_WIDTH // 2,
+            155
+        )
 
         if self.game_over:
 
@@ -557,7 +653,6 @@ class Game:
         self.draw_effects()
 
         # Sacudida de pantalla
-
         offset_x = 0
         offset_y = 0
 
