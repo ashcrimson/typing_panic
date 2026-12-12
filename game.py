@@ -9,6 +9,7 @@ from audio import Audio
 from particles import Particle
 from word_manager import WordManager
 from menu import Menu
+from character import Character
 
 
 class Game:
@@ -72,6 +73,7 @@ class Game:
         # Sistemas
         self.audio = Audio()
         self.word_manager = WordManager()
+        self.character = Character()
 
         # Estado
         self.score = 0
@@ -108,6 +110,7 @@ class Game:
         self.flash_timer = 180
 
         self.audio.play("correct")
+        self.character.set_emotion("happy")
 
         for i in range(30):
 
@@ -137,6 +140,11 @@ class Game:
         self.shake_timer = self.shake_duration
 
         self.audio.play("damage")
+
+        if self.lives <= 0:
+            self.character.set_emotion("game_over")
+        else:
+            self.character.set_emotion("damage")
 
         if self.lives <= 0:
 
@@ -169,6 +177,7 @@ class Game:
         self.shake_timer = 0
 
         self.word_manager.new_word(0)
+        self.character.set_emotion("idle")
 
     # ======================================
     # EVENTOS
@@ -216,13 +225,15 @@ class Game:
                             self.word_manager.player_input[:-1]
                         )
 
-                    elif event.unicode.isalpha():
+
+                    elif event.unicode.isalnum():
 
                         if len(self.word_manager.player_input) < len(
                                 self.word_manager.current_word
                         ):
 
                             self.audio.play("key")
+                            self.character.set_emotion("typing")
 
                             self.word_manager.player_input += (
                                 event.unicode.upper()
@@ -239,7 +250,7 @@ class Game:
     # ======================================
 
     def update(self, dt):
-
+        self.character.update(dt)
         if not self.game_over:
 
             elapsed = (
@@ -475,36 +486,62 @@ class Game:
 
     def draw_lives(self):
 
-        hearts = "♥ " * self.lives
+        center_x = 500
+        y = 155
 
-        self.draw_text(
-            hearts.strip(),
-            self.font_info,
-            RED,
-            SCREEN_WIDTH // 2,
-            155
-        )
+        heart_width = 28
+        spacing = 38
 
+        start_x = center_x - ((self.lives - 1) * spacing) // 2
+
+        for i in range(self.lives):
+            x = start_x + i * spacing
+
+            # Parte superior del corazón
+            pygame.draw.circle(
+                self.canvas, RED, (x - 6, y - 3), 8
+            )
+
+            pygame.draw.circle(
+                self.canvas, RED, (x + 6, y - 3), 8
+            )
+
+            # Punta inferior
+            pygame.draw.polygon(
+                self.canvas,
+                RED,
+                [
+                    (x - 13, y),
+                    (x + 13, y),
+                    (x, y + 16)
+                ]
+            )
     # ======================================
     # GAME OVER
     # ======================================
 
     def draw_game_over(self):
 
-        self.draw_text(
-            "GAME OVER",
-            self.font_game_over,
-            RED,
-            SCREEN_WIDTH // 2,
-            230
+        # Panel del resultado final
+        self.draw_panel(
+            pygame.Rect(180, 235, 440, 180),
+            205
         )
 
         self.draw_text(
-            f"FINAL SCORE: {self.score}",
+            "FINAL SCORE",
             self.font_info,
             WHITE,
             SCREEN_WIDTH // 2,
-            320
+            315
+        )
+
+        self.draw_text(
+            str(self.score),
+            self.font_effect,
+            YELLOW,
+            SCREEN_WIDTH // 2,
+            355
         )
 
         self.draw_text(
@@ -512,7 +549,7 @@ class Game:
             self.font_info,
             CYAN,
             SCREEN_WIDTH // 2,
-            360
+            395
         )
 
         self.draw_text(
@@ -520,7 +557,7 @@ class Game:
             self.font_info,
             WHITE,
             SCREEN_WIDTH // 2,
-            420
+            435
         )
 
     # ======================================
@@ -560,6 +597,9 @@ class Game:
 
         # Fondo de la habitacion
         self.canvas.blit(self.background, (0, 0))
+
+        # KAngel
+        self.character.draw(self.canvas)
 
         pulse = abs(
             math.sin(pygame.time.get_ticks() * 0.003)
@@ -610,13 +650,7 @@ class Game:
             pygame.Rect(420, 130, 160, 50)
         )
 
-        self.draw_text(
-            "♥ " * self.lives,
-            self.font_info,
-            RED,
-            SCREEN_WIDTH // 2,
-            155
-        )
+        self.draw_lives()
 
         if self.game_over:
 
