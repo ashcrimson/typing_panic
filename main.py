@@ -10,7 +10,12 @@ async def main():
     pygame.init()
 
     try:
-        pygame.mixer.init()
+        pygame.mixer.init(
+            frequency=44100,
+            size=-16,
+            channels=2,
+            buffer=512
+        )
     except pygame.error as error:
         print(f"Audio no disponible: {error}")
 
